@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { stylistsConfig, type StylistConfig } from '../config/shopConfig'
+import { type StylistConfig } from '../config/shopConfig'
+import { useLiveShop } from '../live/LiveShopProvider'
 import { IconArrowRight, IconArrowUpRight } from './icons'
 import GradientText from './GradientText'
 import SameDayDrawer from './SameDayDrawer'
 import SectionHeading from './SectionHeading'
 import StylistBadges from './StylistBadges'
+import WhoIsInToday from './WhoIsInToday'
 import { BTN_PRIMARY, CONTAINER } from './ui'
 
 function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id: string) => void }) {
@@ -55,6 +57,9 @@ function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id:
             </li>
           ))}
         </ul>
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+          {stylist.statusNote}
+        </p>
         <p className="text-sm leading-relaxed text-ink-dim">{bio}</p>
 
         {bookingUrl ? (
@@ -81,6 +86,7 @@ function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id:
 
 export default function StylistGrid({ onBook }: { onBook: (id: string) => void }) {
   const [open, setOpen] = useState(false)
+  const { stylists } = useLiveShop()
 
   return (
     <section id="team" className="border-y border-rim bg-subtle py-12 sm:py-16">
@@ -88,6 +94,8 @@ export default function StylistGrid({ onBook }: { onBook: (id: string) => void }
         <SectionHeading eyebrow="The Crew">
           Our <GradientText>Stylists</GradientText>
         </SectionHeading>
+
+        <WhoIsInToday stylists={stylists} />
 
         <button
           type="button"
@@ -108,7 +116,7 @@ export default function StylistGrid({ onBook }: { onBook: (id: string) => void }
         </button>
 
         <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {stylistsConfig.map(stylist => (
+          {stylists.map(stylist => (
             <StylistCard key={stylist.id} stylist={stylist} onBook={onBook} />
           ))}
         </ul>

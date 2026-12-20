@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import LandingPage from './pages/LandingPage'
 import BookingFlow from './pages/BookingFlow'
+import LiveShopProvider from './live/LiveShopProvider'
 import ThemeProvider from './theme/ThemeProvider'
 
 export type PageView = 'landing' | 'booking'
@@ -34,7 +35,9 @@ function AppShell() {
 export default function App() {
   return (
     <ThemeProvider>
-      <AppShell />
+      <LiveShopProvider>
+        <AppShell />
+      </LiveShopProvider>
     </ThemeProvider>
   )
 }

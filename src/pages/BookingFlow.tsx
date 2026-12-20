@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { shopInfo, specialtyLine, stylistsConfig, type StylistConfig as Stylist } from '../config/shopConfig'
+import { shopInfo, specialtyLine, type StylistConfig as Stylist } from '../config/shopConfig'
+import { useLiveShop } from '../live/LiveShopProvider'
 import { BrandLogo } from '../components/Brand'
 import { IconArrowUpRight, IconMoon, IconSun } from '../components/icons'
 import PaletteToggle from '../components/PaletteToggle'
@@ -108,6 +109,7 @@ const IconGoogle = () => (
 function StaffStep({
   selected, onSelect
 }: { selected: Stylist | null; onSelect: (s: Stylist) => void }) {
+  const { stylists } = useLiveShop()
   return (
     <div className="fade-up">
       <div className="mb-6">
@@ -116,7 +118,7 @@ function StaffStep({
       </div>
 
       <ul className="grid grid-cols-2 gap-4">
-        {stylistsConfig.map(s => {
+        {stylists.map(s => {
           const isSelected = selected?.id === s.id
           return (
             <li key={s.id}>
@@ -547,7 +549,8 @@ interface BookingFlowProps {
 
 export default function BookingFlow({ onBack, initialStylistId }: BookingFlowProps) {
   const { dark, toggleDark } = useTheme()
-  const presetStylist = stylistsConfig.find(s => s.id === initialStylistId && !s.bookingUrl) ?? null
+  const { stylists } = useLiveShop()
+  const presetStylist = stylists.find(s => s.id === initialStylistId && !s.bookingUrl) ?? null
   const [step,          setStep]          = useState<Step>(presetStylist ? 2 : 1)
   const [staff,         setStaff]         = useState<Stylist | null>(presetStylist)
   const [date,          setDate]          = useState<Date | null>(null)

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { shopInfo } from '../config/shopConfig'
+import { shopInfo, shopStory } from '../config/shopConfig'
 import { BrandLogo, CroppedImage } from '../components/Brand'
+import DrinkPerkBadge from '../components/DrinkPerkBadge'
 import GradientText from '../components/GradientText'
 import {
   IconArrowRight, IconClock, IconDoor, IconMail, IconMoon,
@@ -12,20 +13,13 @@ import SectionHeading from '../components/SectionHeading'
 import ShopHappenings from '../components/ShopHappenings'
 import StylistGrid from '../components/StylistGrid'
 import { BTN_GHOST, BTN_OUTLINE, BTN_PRIMARY, CONTAINER } from '../components/ui'
+import { useLiveShop } from '../live/LiveShopProvider'
 import { useTheme } from '../theme/ThemeProvider'
 
 const FLYER_SRC = '/assets/elevated-cuts-flyer.webp'
 const STOREFRONT_SRC = '/assets/elevated-cuts-store-front.webp'
 
 type IconComponent = (props: { className?: string }) => ReactNode
-
-interface Service {
-  id: number
-  name: string
-  duration: number
-  price: number
-  tag?: string
-}
 
 interface Metric {
   id: string
@@ -53,19 +47,6 @@ const METRICS: Metric[] = [
   { id: 'facials', title: 'Facials & Skin Therapy',    detail: 'Licensed esthetician',    Icon: IconSparkle },
   { id: 'walkins', title: 'Walk-Ins Welcome',          detail: 'No appointment needed',   Icon: IconDoor },
   { id: 'where',   title: 'Located off Slide Rd',      detail: 'Suite 200, Lubbock',      Icon: IconPin },
-]
-
-const SERVICES: Service[] = [
-  { id: 1,  name: 'Classic Haircut', duration: 30, price: 25 },
-  { id: 2,  name: 'Skin Fade',       duration: 45, price: 30, tag: 'Popular' },
-  { id: 3,  name: 'Beard Trim',      duration: 20, price: 15 },
-  { id: 4,  name: 'Cut + Beard',     duration: 60, price: 40, tag: 'Best Value' },
-  { id: 5,  name: "Men's Facial",    duration: 45, price: 55, tag: 'New' },
-  { id: 6,  name: 'Shampoo & Style', duration: 30, price: 20 },
-  { id: 7,  name: "Kids' Cut",       duration: 25, price: 20 },
-  { id: 8,  name: 'Buzz Cut',        duration: 15, price: 18 },
-  { id: 9,  name: 'Eyebrow Trim',    duration: 15, price: 12 },
-  { id: 10, name: 'Groom Package',   duration: 90, price: 65, tag: 'Deal' },
 ]
 
 const PROMOS: Promo[] = [
@@ -215,9 +196,12 @@ function HeroSection({ onBook }: { onBook: () => void }) {
               <GradientText onDark className="font-bold normal-case italic">Look</GradientText>
             </span>
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-panel-dim sm:text-lg">
-            Precision fades, men&apos;s facials, and real craft on Slide Road. Walk-ins always welcome.
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-panel-dim sm:text-lg">
+            {shopStory.quote}
           </p>
+          <div className="mt-4">
+            <DrinkPerkBadge />
+          </div>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <button type="button" onClick={onBook} className={BTN_PRIMARY}>
               Book Now
@@ -274,31 +258,27 @@ function PromoBanner() {
 }
 
 function ServicesSection({ onBook }: { onBook: () => void }) {
+  const { services } = useLiveShop()
   return (
     <section id="services" className={`${CONTAINER} py-12 sm:py-16`}>
       <SectionHeading eyebrow="The Menu">
-        Services <GradientText>&amp; Pricing</GradientText>
+        Popular <GradientText>Services</GradientText>
       </SectionHeading>
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-rim bg-rim lg:grid-cols-5">
-        {SERVICES.map(service => (
+      <p className="mb-6 max-w-2xl text-base leading-relaxed text-ink-dim sm:mb-8">
+        Starting-at prices for the shop floor. Independent stylists set their own menus and pricing on Square.
+      </p>
+      <ul className="grid gap-px overflow-hidden rounded-2xl border border-rim bg-rim sm:grid-cols-2 lg:grid-cols-5">
+        {services.map(service => (
           <li key={service.id} className="bg-surface">
             <button
               type="button"
               onClick={onBook}
               className="group flex h-full min-h-32 w-full flex-col items-start gap-2 p-4 text-left transition-colors hover:bg-accent-dim sm:p-6"
             >
-              <span className="min-h-5">
-                {service.tag && (
-                  <span className="rounded-full border border-gold/30 bg-gold-dim px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
-                    {service.tag}
-                  </span>
-                )}
-              </span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-faint">Starting at</span>
               <span className="font-display text-xl font-bold uppercase leading-tight text-ink">{service.name}</span>
-              <span className="mt-auto flex w-full items-end justify-between gap-2">
-                <span className="font-mono text-xs text-ink-faint">{service.duration} min</span>
-                <span className="font-display text-2xl font-extrabold text-gold">${service.price}</span>
-              </span>
+              <span className="text-sm leading-relaxed text-ink-dim">{service.detail}</span>
+              <span className="mt-auto font-display text-3xl font-extrabold text-gold">${service.startingAt}</span>
             </button>
           </li>
         ))}

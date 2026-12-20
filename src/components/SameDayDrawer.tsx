@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { sameDayStylists, shopInfo, type StylistConfig } from '../config/shopConfig'
+import { useLiveShop } from '../live/LiveShopProvider'
 import { IconArrowUpRight, IconMessage, IconPhone, IconX } from './icons'
 import StylistBadges from './StylistBadges'
 import { BTN_GHOST, BTN_PRIMARY } from './ui'
@@ -46,7 +47,8 @@ export default function SameDayDrawer({ open, onClose, onBook }: SameDayDrawerPr
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
-  const stylists = sameDayStylists()
+  const { stylists: liveStylists } = useLiveShop()
+  const stylists = sameDayStylists(liveStylists)
 
   useEffect(() => {
     if (!open) return
