@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { STYLISTS, type Stylist } from '../data/stylists'
+import { shopInfo, specialtyLine, type StylistConfig as Stylist } from '../config/shopConfig'
+import { useLiveShop } from '../live/LiveShopProvider'
 import { BrandLogo } from '../components/Brand'
 import { IconArrowUpRight, IconMoon, IconSun } from '../components/icons'
+import PaletteToggle from '../components/PaletteToggle'
+import { useTheme } from '../theme/ThemeProvider'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -106,6 +109,7 @@ const IconGoogle = () => (
 function StaffStep({
   selected, onSelect
 }: { selected: Stylist | null; onSelect: (s: Stylist) => void }) {
+  const { stylists } = useLiveShop()
   return (
     <div className="fade-up">
       <div className="mb-6">
@@ -114,7 +118,7 @@ function StaffStep({
       </div>
 
       <ul className="grid grid-cols-2 gap-4">
-        {STYLISTS.map(s => {
+        {stylists.map(s => {
           const isSelected = selected?.id === s.id
           return (
             <li key={s.id}>
@@ -129,9 +133,9 @@ function StaffStep({
                 }`}
               >
                 <div className="relative aspect-square w-full bg-bone">
-                  {s.photo ? (
+                  {s.imagePath ? (
                     <img
-                      src={s.photo}
+                      src={s.imagePath}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -153,7 +157,7 @@ function StaffStep({
                 <div className="flex flex-1 flex-col gap-1 p-4">
                   <p className="font-display text-2xl font-extrabold uppercase leading-none text-ink">{s.name}</p>
                   <p className="font-mono text-[11px] uppercase tracking-wide text-ink-faint">{s.role}</p>
-                  <p className="mt-1 text-xs font-semibold text-gold">{s.specialty}</p>
+                  <p className="mt-1 text-xs font-semibold text-gold">{specialtyLine(s)}</p>
                   {s.bookingUrl && (
                     <p className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase text-accent">
                       Books on Square
@@ -395,8 +399,8 @@ function CheckoutSheet({ staff, date, time, notes, onNotesChange, onClose, onCon
               {/* Stylist row */}
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl overflow-hidden bg-bone flex-shrink-0 flex items-center justify-center font-display font-extrabold text-lg text-ink-faint">
-                  {staff.photo ? (
-                    <img src={staff.photo} alt="" className="w-full h-full object-cover" style={{ objectPosition: staff.photoPosition }} />
+                  {staff.imagePath ? (
+                    <img src={staff.imagePath} alt="" className="w-full h-full object-cover" style={{ objectPosition: staff.photoPosition }} />
                   ) : staff.initials}
                 </div>
                 <div>
@@ -494,7 +498,7 @@ function ConfirmedScreen({ staff, date, time, onDone }: {
         </p>
         <p className="text-sm text-ink mb-1"><span className="font-medium">Time:</span> {formatTime(time)}</p>
         <p className="text-sm text-ink">
-          <span className="font-medium">Address:</span> 1018 Slide Rd, Lubbock TX 79416
+          <span className="font-medium">Address:</span> {shopInfo.address}
         </p>
       </div>
       <button onClick={onDone} className="w-full max-w-sm min-h-14 bg-ink text-canvas font-semibold rounded-xl hover:opacity-90 transition-all">
@@ -539,12 +543,14 @@ function ProgressBar({ step }: { step: Step }) {
 // ─── Booking flow root ────────────────────────────────────────────────────────
 
 interface BookingFlowProps {
-  dark: boolean; onToggleDark: () => void; onBack: () => void
+  onBack: () => void
   initialStylistId?: string
 }
 
-export default function BookingFlow({ dark, onToggleDark, onBack, initialStylistId }: BookingFlowProps) {
-  const presetStylist = STYLISTS.find(s => s.id === initialStylistId && !s.bookingUrl) ?? null
+export default function BookingFlow({ onBack, initialStylistId }: BookingFlowProps) {
+  const { dark, toggleDark } = useTheme()
+  const { stylists } = useLiveShop()
+  const presetStylist = stylists.find(s => s.id === initialStylistId && !s.bookingUrl) ?? null
   const [step,          setStep]          = useState<Step>(presetStylist ? 2 : 1)
   const [staff,         setStaff]         = useState<Stylist | null>(presetStylist)
   const [date,          setDate]          = useState<Date | null>(null)
@@ -594,14 +600,18 @@ export default function BookingFlow({ dark, onToggleDark, onBack, initialStylist
         >
           <IconBack />
         </button>
-        <BrandLogo className="w-[124px]" />
-        <button
-          onClick={onToggleDark}
-          className="w-12 h-12 rounded-xl border border-rim-strong flex items-center justify-center text-ink-dim hover:text-ink transition-all"
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {dark ? <IconSun className="w-5 h-5" /> : <IconMoon className="w-5 h-5" />}
-        </button>
+        <BrandLogo className="w-[72px] sm:w-[124px]" />
+        <div className="flex items-center gap-2">
+          <PaletteToggle />
+          <button
+            type="button"
+            onClick={toggleDark}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-rim-strong text-ink-dim transition-colors hover:text-ink"
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {dark ? <IconSun className="h-5 w-5" /> : <IconMoon className="h-5 w-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Main content */}
@@ -653,8 +663,8 @@ export default function BookingFlow({ dark, onToggleDark, onBack, initialStylist
             {staff && (
               <div className="flex items-center gap-1.5">
                 <div className="w-6 h-6 rounded-full overflow-hidden bg-bone flex items-center justify-center text-[9px] font-display font-extrabold text-ink-faint">
-                  {staff.photo ? (
-                    <img src={staff.photo} alt="" className="w-full h-full object-cover" style={{ objectPosition: staff.photoPosition }} />
+                  {staff.imagePath ? (
+                    <img src={staff.imagePath} alt="" className="w-full h-full object-cover" style={{ objectPosition: staff.photoPosition }} />
                   ) : staff.initials}
                 </div>
                 <span className="text-ink font-medium">{staff.name.split(' ')[0]}</span>

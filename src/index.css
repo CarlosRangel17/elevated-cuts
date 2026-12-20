@@ -1,73 +1,161 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 
-/* ─── Semantic token layer ─────────────────────────────────────
-   Light: paper white canvas, charcoal ink, electric blue + amber.
-   Dark:  midnight slate-graphite canvas, silver-ivory ink.
-   ──────────────────────────────────────────────────────────── */
+/* Registered colors interpolate on <html> during palette and scheme changes.
+   Gradient words do not use these variables — they crossfade pre-painted layers. */
+@property --canvas      { syntax: '<color>'; inherits: true; initial-value: #F4F3EF; }
+@property --surface     { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --surface-hi  { syntax: '<color>'; inherits: true; initial-value: #F1F0EB; }
+@property --subtle      { syntax: '<color>'; inherits: true; initial-value: #EAE8E2; }
+@property --ink         { syntax: '<color>'; inherits: true; initial-value: #09090B; }
+@property --ink-dim     { syntax: '<color>'; inherits: true; initial-value: #3F3F46; }
+@property --ink-faint   { syntax: '<color>'; inherits: true; initial-value: #52525B; }
+@property --accent      { syntax: '<color>'; inherits: true; initial-value: #1D4ED8; }
+@property --accent-dim  { syntax: '<color>'; inherits: true; initial-value: rgba(29, 78, 216, 0.12); }
+@property --on-accent   { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --ring        { syntax: '<color>'; inherits: true; initial-value: #1D4ED8; }
+@property --gold        { syntax: '<color>'; inherits: true; initial-value: #DC2626; }
+@property --gold-dim    { syntax: '<color>'; inherits: true; initial-value: rgba(220, 38, 38, 0.12); }
+@property --amber       { syntax: '<color>'; inherits: true; initial-value: #DC2626; }
+@property --on-amber    { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --rim         { syntax: '<color>'; inherits: true; initial-value: #E4E4E7; }
+@property --rim-strong  { syntax: '<color>'; inherits: true; initial-value: #A1A1AA; }
+@property --bone        { syntax: '<color>'; inherits: true; initial-value: #F4F4F5; }
+@property --bone-hi     { syntax: '<color>'; inherits: true; initial-value: #FAFAFA; }
+@property --live        { syntax: '<color>'; inherits: true; initial-value: #15803D; }
+@property --live-dim    { syntax: '<color>'; inherits: true; initial-value: rgba(21, 128, 61, 0.12); }
+@property --dead        { syntax: '<color>'; inherits: true; initial-value: #DC2626; }
+@property --panel       { syntax: '<color>'; inherits: true; initial-value: #09090B; }
+@property --panel-ink   { syntax: '<color>'; inherits: true; initial-value: #FAFAFA; }
+@property --panel-dim   { syntax: '<color>'; inherits: true; initial-value: #A1A1AA; }
+@property --panel-rim   { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.16); }
+@property --band-a      { syntax: '<color>'; inherits: true; initial-value: #1D4ED8; }
+@property --band-b      { syntax: '<color>'; inherits: true; initial-value: #DC2626; }
+
+/* Classic Barbershop — crisp black, royal blue, heritage red. */
 :root {
-  --canvas:        #F6F5F1;
+  --canvas:        #F4F3EF;
   --surface:       #FFFFFF;
-  --surface-hi:    #EFEEE9;
-  --subtle:        #ECEBE6;
-  --ink:           #1E2229;
-  --ink-dim:       #4B5260;
-  --ink-faint:     #636B78;
-  --accent:        #1F5BFF;
-  --accent-dim:    rgba(31, 91, 255, 0.10);
+  --surface-hi:    #F1F0EB;
+  --subtle:        #EAE8E2;
+  --ink:           #09090B;
+  --ink-dim:       #3F3F46;
+  --ink-faint:     #52525B;
+  --accent:        #1D4ED8;
+  --accent-dim:    rgba(29, 78, 216, 0.12);
   --on-accent:     #FFFFFF;
-  --ring:          #1F5BFF;
-  --gold:          #B26B00;
-  --gold-dim:      rgba(245, 165, 36, 0.18);
-  --amber:         #F5A524;
-  --on-amber:      #15171C;
-  --rim:           #DAD8D0;
-  --rim-strong:    #B9B6AC;
-  --bone:          #E6E4DE;
-  --bone-hi:       #F0EEEA;
+  --ring:          #1D4ED8;
+  --gold:          #DC2626;
+  --gold-dim:      rgba(220, 38, 38, 0.12);
+  --amber:         #DC2626;
+  --on-amber:      #FFFFFF;
+  --rim:           #E4E4E7;
+  --rim-strong:    #A1A1AA;
+  --bone:          #F4F4F5;
+  --bone-hi:       #FAFAFA;
   --live:          #15803D;
   --live-dim:      rgba(21, 128, 61, 0.12);
-  --dead:          #B91C1C;
-
-  --panel:         #141A26;
-  --panel-ink:     #F3F0E8;
-  --panel-dim:     #B4BBC9;
-  --panel-rim:     rgba(255, 255, 255, 0.14);
-
-  --grad-a:        #1F5BFF;
-  --grad-mid:      #E5483A;
-  --grad-b:        #D98200;
+  --dead:          #DC2626;
+  --panel:         #09090B;
+  --panel-ink:     #FAFAFA;
+  --panel-dim:     #A1A1AA;
+  --panel-rim:     rgba(255, 255, 255, 0.16);
+  --band-a:        #1D4ED8;
+  --band-b:        #DC2626;
 }
 
+/* Dark classic lifts royal blue so text and button labels both stay readable. */
 .dark {
-  --canvas:        #10141B;
-  --surface:       #171C26;
-  --surface-hi:    #1D2330;
-  --subtle:        #1B212C;
-  --ink:           #ECE9E1;
-  --ink-dim:       #AEB4C0;
-  --ink-faint:     #8A92A1;
-  --accent:        #5B8CFF;
-  --accent-dim:    rgba(91, 140, 255, 0.16);
-  --on-accent:     #0B1020;
-  --ring:          #8BAEFF;
-  --gold:          #FFB938;
-  --gold-dim:      rgba(255, 185, 56, 0.16);
-  --amber:         #FFB938;
-  --rim:           #262D3B;
-  --rim-strong:    #394255;
-  --bone:          #202735;
-  --bone-hi:       #283042;
+  --canvas:        #09090B;
+  --surface:       #121214;
+  --surface-hi:    #1A1A1D;
+  --subtle:        #151518;
+  --ink:           #FAFAFA;
+  --ink-dim:       #D4D4D8;
+  --ink-faint:     #A1A1AA;
+  --accent:        #6B93FF;
+  --accent-dim:    rgba(107, 147, 255, 0.16);
+  --on-accent:     #09090B;
+  --ring:          #93C5FD;
+  --gold:          #F87171;
+  --gold-dim:      rgba(248, 113, 113, 0.16);
+  --amber:         #DC2626;
+  --on-amber:      #FFFFFF;
+  --rim:           #27272A;
+  --rim-strong:    #3F3F46;
+  --bone:          #1C1C1F;
+  --bone-hi:       #242428;
   --live:          #4ADE80;
   --live-dim:      rgba(74, 222, 128, 0.14);
   --dead:          #F87171;
+  --panel:         #000000;
+  --panel-ink:     #FAFAFA;
+  --panel-dim:     #A1A1AA;
+  --panel-rim:     rgba(255, 255, 255, 0.12);
+  --band-a:        #1D4ED8;
+  --band-b:        #DC2626;
+}
 
-  --panel:         #1A2233;
-  --panel-rim:     rgba(255, 255, 255, 0.10);
+:root[data-palette="gameday"]:not(.dark) {
+  --canvas:        #F6F5F4;
+  --surface:       #FFFFFF;
+  --surface-hi:    #F3F2F1;
+  --subtle:        #EEEDEC;
+  --ink:           #000000;
+  --ink-dim:       #3F3F46;
+  --ink-faint:     #52525B;
+  --accent:        #E90802;
+  --accent-dim:    rgba(233, 8, 2, 0.10);
+  --on-accent:     #FFFFFF;
+  --ring:          #E90802;
+  --gold:          #E90802;
+  --gold-dim:      rgba(233, 8, 2, 0.12);
+  --amber:         #E90802;
+  --on-amber:      #FFFFFF;
+  --rim:           #E7E5E4;
+  --rim-strong:    #A8A29E;
+  --bone:          #F5F5F4;
+  --bone-hi:       #FAFAF9;
+  --live:          #15803D;
+  --live-dim:      rgba(21, 128, 61, 0.12);
+  --dead:          #E90802;
+  --panel:         #000000;
+  --panel-ink:     #FFFFFF;
+  --panel-dim:     #A3A3A3;
+  --panel-rim:     rgba(255, 255, 255, 0.16);
+  --band-a:        #000000;
+  --band-b:        #E90802;
+}
 
-  --grad-a:        #7FA6FF;
-  --grad-mid:      #FF7A59;
-  --grad-b:        #FFB938;
+html.dark[data-palette="gameday"] {
+  --canvas:        #000000;
+  --surface:       #0C0C0C;
+  --surface-hi:    #161616;
+  --subtle:        #101010;
+  --ink:           #FFFFFF;
+  --ink-dim:       #D4D4D4;
+  --ink-faint:     #A3A3A3;
+  --accent:        #E90802;
+  --accent-dim:    rgba(233, 8, 2, 0.18);
+  --on-accent:     #FFFFFF;
+  --ring:          #FF6B66;
+  --gold:          #FF6B66;
+  --gold-dim:      rgba(233, 8, 2, 0.20);
+  --amber:         #E90802;
+  --on-amber:      #FFFFFF;
+  --rim:           #262626;
+  --rim-strong:    #404040;
+  --bone:          #171717;
+  --bone-hi:       #1F1F1F;
+  --live:          #4ADE80;
+  --live-dim:      rgba(74, 222, 128, 0.14);
+  --dead:          #FF6B66;
+  --panel:         #000000;
+  --panel-ink:     #FFFFFF;
+  --panel-dim:     #A3A3A3;
+  --panel-rim:     rgba(255, 255, 255, 0.14);
+  --band-a:        #FFFFFF;
+  --band-b:        #E90802;
 }
 
 /* ─── Tailwind v4 theme mapping ───────────────────────────── */
@@ -112,7 +200,44 @@
 }
 
 /* ─── Global resets ───────────────────────────────────────── */
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+  background-color: var(--canvas);
+  color: var(--ink);
+  color-scheme: light;
+  transition:
+    --canvas 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --surface 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --surface-hi 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --subtle 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --ink 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --ink-dim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --ink-faint 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --accent 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-dim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --on-accent 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --ring 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --gold 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --gold-dim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --amber 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --on-amber 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --rim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --rim-strong 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --bone 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --bone-hi 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --live 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --live-dim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --dead 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --panel 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --panel-ink 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --panel-dim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --panel-rim 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --band-a 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    --band-b 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark { color-scheme: dark; }
 
 body {
   margin: 0;
@@ -133,46 +258,72 @@ body {
 ::-webkit-scrollbar-track    { background: transparent; }
 ::-webkit-scrollbar-thumb    { background: var(--rim-strong); border-radius: 2px; }
 
-/* Freeze transitions for the frames around a theme flip so gradients,
-   blend modes and backdrop filters repaint atomically (no square flashes). */
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
-  animation-play-state: paused !important;
+/* ─── Brand text gradient ─────────────────────────────────────
+   Four pre-painted layers. Only opacity changes, on the compositor,
+   so background-clip text never repaints into a square mid-switch. */
+.grad-word {
+  display: inline-grid;
+  vertical-align: baseline;
 }
 
-/* ─── Brand text gradient ─────────────────────────────────────
-   Promoted to its own GPU layer; padding keeps italic glyph
-   overhang inside the clip box so edges never render as blocks. */
 .text-gradient {
   display: inline-block;
-  padding: 0 0.12em 0.04em 0.04em;
-  margin: 0 -0.12em -0.04em -0.04em;
-  background-image: linear-gradient(100deg, var(--grad-a) 0%, var(--grad-mid) 50%, var(--grad-b) 100%);
+  padding: 0 0.14em 0.08em 0.06em;
+  margin: 0 -0.14em -0.08em -0.06em;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
-  will-change: transform;
 }
 
-.panel {
-  --grad-a: #7FA6FF;
-  --grad-mid: #FF7A59;
-  --grad-b: #FFB938;
+.grad-word > .text-gradient {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.grad-word > .text-gradient:first-child {
+  pointer-events: auto;
+  user-select: text;
+}
+
+.grad-word > [data-tone="classic-light"] {
+  background-image: linear-gradient(100deg, #1D4ED8 0%, #DC2626 100%);
+}
+.grad-word > [data-tone="classic-dark"] {
+  background-image: linear-gradient(100deg, #93C5FD 0%, #FCA5A5 100%);
+}
+.grad-word > [data-tone="gameday-light"] {
+  background-image: linear-gradient(100deg, #000000 0%, #E90802 100%);
+}
+.grad-word > [data-tone="gameday-dark"] {
+  background-image: linear-gradient(100deg, #FFFFFF 0%, #E90802 100%);
+}
+
+:root .grad-word > [data-tone="classic-light"] { opacity: 1; }
+:root.dark .grad-word > [data-tone="classic-light"] { opacity: 0; }
+:root.dark .grad-word > [data-tone="classic-dark"] { opacity: 1; }
+:root[data-palette="gameday"] .grad-word > [data-tone="classic-light"] { opacity: 0; }
+:root[data-palette="gameday"]:not(.dark) .grad-word > [data-tone="gameday-light"] { opacity: 1; }
+:root.dark[data-palette="gameday"] .grad-word > [data-tone="classic-dark"] { opacity: 0; }
+:root.dark[data-palette="gameday"] .grad-word > [data-tone="gameday-dark"] { opacity: 1; }
+
+:root .grad-word[data-surface="panel"] > .text-gradient { opacity: 0; }
+:root:not([data-palette="gameday"]) .grad-word[data-surface="panel"] > [data-tone="classic-dark"] { opacity: 1; }
+:root[data-palette="gameday"] .grad-word[data-surface="panel"] > [data-tone="gameday-dark"] { opacity: 1; }
 
 /* ─── Logo: black-on-white artwork that adapts to both themes ─ */
-/* contrast() clips the lossy webp's near-white/near-black halo so the
-   blend resolves to the exact surface colour (no faint rectangle). */
 .brand-logo-img {
   filter: contrast(2.4);
   mix-blend-mode: multiply;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 .dark .brand-logo-img {
   filter: contrast(2.4) invert(1);
@@ -183,11 +334,13 @@ body {
 .barber-band {
   background-image: repeating-linear-gradient(
     135deg,
-    var(--accent) 0 8px,
+    var(--band-a) 0 8px,
     transparent 8px 16px,
-    var(--amber) 16px 24px,
+    var(--band-b) 16px 24px,
     transparent 24px 32px
   );
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 /* ─── Entrance animations ─────────────────────────────────── */
@@ -210,8 +363,12 @@ body {
 .live-pulse { animation: pulseRing 1.8s ease infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+    transition: none;
+  }
   .fade-up, .sheet-up, .live-pulse { animation: none; }
+  .grad-word > .text-gradient { transition: none; }
 }
 
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

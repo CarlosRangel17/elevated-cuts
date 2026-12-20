@@ -103,3 +103,30 @@ export const IconUser = (p: IconProps) => (
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
   </Svg>
 )
+
+export const IconX = (p: IconProps) => (
+  <Svg {...p}>
+    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+  </Svg>
+)
+
+export const IconMessage = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z" />
+  </Svg>
+)
+
+export const IconCup = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 8h10v7a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V8z" />
+    <path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16" />
+    <path d="M8 4c.4 1 .4 2 0 3" />
+    <path d="M12 4c.4 1 .4 2 0 3" />
+  </Svg>
+)
+
+export const IconFacebook = ({ className = 'h-6 w-6' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" focusable="false">
+    <path d="M14.5 8.5V6.8c0-.7.5-1.1 1.2-1.1H18V3h-2.6C12.7 3 11 4.6 11 7.1v1.4H8.5V11H11v10h3.5V11h2.7l.5-2.5h-3.2z" />
+  </svg>
+)
