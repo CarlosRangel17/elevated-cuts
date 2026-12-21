@@ -184,7 +184,11 @@ export async function loadLiveShopData(signal: AbortSignal): Promise<LiveShopDat
       servicesUrl ? fetchCsv(servicesUrl, signal) : Promise.resolve(null),
     ])
     if (!stylistCsv && !servicesCsv) return LOCAL_DATA
-    return applyLiveShopCsv(stylistCsv, servicesCsv)
+    try {
+      return applyLiveShopCsv(stylistCsv, servicesCsv)
+    } catch {
+      return LOCAL_DATA
+    }
   } catch {
     return LOCAL_DATA
   }

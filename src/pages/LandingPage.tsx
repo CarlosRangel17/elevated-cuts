@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { shopInfo, shopStory } from '../config/shopConfig'
+import { shopInfo, shopStory, type StylistConfig } from '../config/shopConfig'
+import ContactSheet from '../components/ContactSheet'
 import { BrandLogo, CroppedImage } from '../components/Brand'
 import DrinkPerkBadge from '../components/DrinkPerkBadge'
 import GradientText from '../components/GradientText'
@@ -130,7 +131,7 @@ function StatusPill({ open, label }: { open: boolean; label: string }) {
   )
 }
 
-function SiteHeader({ onBook }: { onBook: () => void }) {
+function SiteHeader({ onContact }: { onContact: () => void }) {
   const { dark, toggleDark } = useTheme()
   return (
     <header className="sticky top-0 z-40 border-b border-rim bg-canvas">
@@ -161,7 +162,7 @@ function SiteHeader({ onBook }: { onBook: () => void }) {
           >
             {dark ? <IconSun className="h-5 w-5" /> : <IconMoon className="h-5 w-5" />}
           </button>
-          <button type="button" onClick={onBook} className={`${BTN_PRIMARY} max-sm:hidden`}>
+          <button type="button" onClick={onContact} className={`${BTN_PRIMARY} max-sm:hidden`}>
             Book Now
           </button>
         </div>
@@ -181,7 +182,7 @@ function TaglineStrip() {
   )
 }
 
-function HeroSection({ onBook }: { onBook: () => void }) {
+function HeroSection({ onContact }: { onContact: () => void }) {
   const status = useOpenStatus()
   return (
     <section className={`${CONTAINER} pt-4 sm:pt-6`}>
@@ -203,7 +204,7 @@ function HeroSection({ onBook }: { onBook: () => void }) {
             <DrinkPerkBadge />
           </div>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <button type="button" onClick={onBook} className={BTN_PRIMARY}>
+            <button type="button" onClick={onContact} className={BTN_PRIMARY}>
               Book Now
               <IconArrowRight className="h-5 w-5" />
             </button>
@@ -257,7 +258,7 @@ function PromoBanner() {
   )
 }
 
-function ServicesSection({ onBook }: { onBook: () => void }) {
+function ServicesSection({ onContact }: { onContact: () => void }) {
   const { services } = useLiveShop()
   return (
     <section id="services" className={`${CONTAINER} py-12 sm:py-16`}>
@@ -272,7 +273,7 @@ function ServicesSection({ onBook }: { onBook: () => void }) {
           <li key={service.id} className="bg-surface">
             <button
               type="button"
-              onClick={onBook}
+              onClick={onContact}
               className="group flex h-full min-h-32 w-full flex-col items-start gap-2 p-4 text-left transition-colors hover:bg-accent-dim sm:p-6"
             >
               <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-faint">Starting at</span>
@@ -287,7 +288,7 @@ function ServicesSection({ onBook }: { onBook: () => void }) {
   )
 }
 
-function NewAtShopSection({ onBook }: { onBook: () => void }) {
+function NewAtShopSection({ onContact }: { onContact: () => void }) {
   return (
     <section id="new" className={`${CONTAINER} py-12 sm:py-16`}>
       <SectionHeading eyebrow="At the Shop">
@@ -321,7 +322,7 @@ function NewAtShopSection({ onBook }: { onBook: () => void }) {
             ))}
           </ul>
           <div className="flex flex-col gap-4 sm:flex-row">
-            <button type="button" onClick={onBook} className={BTN_PRIMARY}>Book an Appointment</button>
+            <button type="button" onClick={onContact} className={BTN_PRIMARY}>Book an Appointment</button>
             <a href={shopInfo.tel} className={BTN_GHOST}>
               <IconPhone className="h-5 w-5" />
               Call the Shop
@@ -456,7 +457,7 @@ function SiteFooter() {
   )
 }
 
-function MobileActionBar({ onBook }: { onBook: () => void }) {
+function MobileActionBar({ onContact }: { onContact: () => void }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-rim bg-canvas/95 p-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
@@ -464,33 +465,43 @@ function MobileActionBar({ onBook }: { onBook: () => void }) {
           <IconPhone className="h-5 w-5" />
           Call
         </a>
-        <button type="button" onClick={onBook} className={BTN_PRIMARY}>Book Now</button>
+        <button type="button" onClick={onContact} className={BTN_PRIMARY}>Book Now</button>
       </div>
     </div>
   )
 }
 
-interface LandingPageProps {
-  onBook: (stylistId?: string) => void
-}
+export default function LandingPage() {
+  const [contactOpen, setContactOpen] = useState(false)
+  const [contactStylist, setContactStylist] = useState<StylistConfig | null>(null)
 
-export default function LandingPage({ onBook }: LandingPageProps) {
+  const openContact = (stylist?: StylistConfig | null) => {
+    setContactStylist(stylist ?? null)
+    setContactOpen(true)
+  }
+
+  const closeContact = () => {
+    setContactOpen(false)
+    setContactStylist(null)
+  }
+
   return (
     <div id="top">
-      <SiteHeader onBook={() => onBook()} />
+      <SiteHeader onContact={() => openContact()} />
       <main>
         <TaglineStrip />
-        <HeroSection onBook={() => onBook()} />
+        <HeroSection onContact={() => openContact()} />
         <MetricsGrid />
         <PromoBanner />
-        <ServicesSection onBook={() => onBook()} />
-        <StylistGrid onBook={onBook} />
+        <ServicesSection onContact={() => openContact()} />
+        <StylistGrid onContact={openContact} />
         <ShopHappenings />
-        <NewAtShopSection onBook={() => onBook()} />
+        <NewAtShopSection onContact={() => openContact()} />
         <VisitSection />
       </main>
       <SiteFooter />
-      <MobileActionBar onBook={() => onBook()} />
+      <MobileActionBar onContact={() => openContact()} />
+      <ContactSheet open={contactOpen} stylist={contactStylist} onClose={closeContact} />
     </div>
   )
 }
