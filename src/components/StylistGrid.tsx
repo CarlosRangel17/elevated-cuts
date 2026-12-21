@@ -9,7 +9,7 @@ import StylistBadges from './StylistBadges'
 import WhoIsInToday from './WhoIsInToday'
 import { BTN_PRIMARY, CONTAINER } from './ui'
 
-function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id: string) => void }) {
+function StylistCard({ stylist, onContact }: { stylist: StylistConfig; onContact: (stylist: StylistConfig) => void }) {
   const { name, initials, role, badge, bio, imagePath, photoPosition, bookingUrl } = stylist
 
   return (
@@ -74,8 +74,8 @@ function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id:
             <span className="sr-only"> (opens partner scheduler in a new tab)</span>
           </a>
         ) : (
-          <button type="button" onClick={() => onBook(stylist.id)} className={`${BTN_PRIMARY} mt-auto w-full`}>
-            View Services & Book
+          <button type="button" onClick={() => onContact(stylist)} className={`${BTN_PRIMARY} mt-auto w-full`}>
+            Walk In / Contact
             <IconArrowRight className="h-5 w-5" />
           </button>
         )}
@@ -84,7 +84,7 @@ function StylistCard({ stylist, onBook }: { stylist: StylistConfig; onBook: (id:
   )
 }
 
-export default function StylistGrid({ onBook }: { onBook: (id: string) => void }) {
+export default function StylistGrid({ onContact }: { onContact: (stylist?: StylistConfig | null) => void }) {
   const [open, setOpen] = useState(false)
   const { stylists } = useLiveShop()
 
@@ -117,7 +117,7 @@ export default function StylistGrid({ onBook }: { onBook: (id: string) => void }
 
         <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {stylists.map(stylist => (
-            <StylistCard key={stylist.id} stylist={stylist} onBook={onBook} />
+            <StylistCard key={stylist.id} stylist={stylist} onContact={onContact} />
           ))}
         </ul>
       </div>
@@ -125,9 +125,9 @@ export default function StylistGrid({ onBook }: { onBook: (id: string) => void }
       <SameDayDrawer
         open={open}
         onClose={() => setOpen(false)}
-        onBook={id => {
+        onContact={stylist => {
           setOpen(false)
-          onBook(id)
+          onContact(stylist)
         }}
       />
     </section>

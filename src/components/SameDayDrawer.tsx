@@ -8,7 +8,7 @@ import { BTN_GHOST, BTN_PRIMARY } from './ui'
 interface SameDayDrawerProps {
   open: boolean
   onClose: () => void
-  onBook: (stylistId: string) => void
+  onContact: (stylist: StylistConfig) => void
 }
 
 function Portrait({ stylist }: { stylist: StylistConfig }) {
@@ -42,7 +42,7 @@ function ShopContact() {
   )
 }
 
-export default function SameDayDrawer({ open, onClose, onBook }: SameDayDrawerProps) {
+export default function SameDayDrawer({ open, onClose, onContact }: SameDayDrawerProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -169,10 +169,10 @@ export default function SameDayDrawer({ open, onClose, onBook }: SameDayDrawerPr
                     ) : (
                       <button
                         type="button"
-                        onClick={() => onBook(stylist.id)}
+                        onClick={() => onContact(stylist)}
                         className={`${BTN_PRIMARY} w-full`}
                       >
-                        Book Today
+                        Walk In / Contact
                       </button>
                     )}
                     <p className="text-center font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-faint">

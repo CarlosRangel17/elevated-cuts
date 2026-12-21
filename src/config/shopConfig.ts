@@ -15,7 +15,7 @@ export interface StylistConfig {
   role: string
   /** Public path under /assets/stylists/. Null keeps the placeholder slot. */
   imagePath: string | null
-  /** External scheduler. Empty string uses the in-app booking flow. */
+  /** External Square scheduler. Empty string opens the walk-in contact sheet. */
   bookingUrl: string
   specialties: string[]
   bookingMode: BookingMode
@@ -55,17 +55,18 @@ export const shopInfo = {
 } as const
 
 /**
- * Optional published Google Sheet CSV. Leave empty to use the local fallback
- * roster, statuses, booking links, and starting-at services below.
+ * Optional published Google Sheet CSV URLs from Vite env.
+ * Empty, missing, or failed fetches keep the local stylistsConfig and
+ * startingAtServices fallbacks.
  *
  * Stylist headers: id, todayStatus, statusNote, bookingUrl
  * Service headers: id, name, startingAt, detail
  * A combined sheet may include recordType=stylist|service.
  */
-export const googleSheetCsvUrl = ''
+export const googleSheetCsvUrl = import.meta.env.VITE_STYLISTS_CSV_URL?.trim() || ''
 
 /** Optional second published CSV for the Starting At services tab. */
-export const googleSheetServicesCsvUrl = ''
+export const googleSheetServicesCsvUrl = import.meta.env.VITE_SERVICES_CSV_URL?.trim() || ''
 
 export const shopStory = {
   quote:
@@ -169,7 +170,7 @@ export const stylistsConfig: StylistConfig[] = [
     name: 'Alexis',
     role: 'Licensed Esthetician',
     imagePath: '/assets/stylists/alexis-facials-stylist.webp',
-    bookingUrl: 'https://square.site',
+    bookingUrl: 'https://brilla-by-alexis.square.site/',
     specialties: ['Brows & Facials', "Men's Facials"],
     bookingMode: 'appointment_only',
     isAvailableToday: true,
@@ -280,6 +281,13 @@ export function clampFacebookEmbedWidth(containerWidth: number, viewportWidth = 
     ? Math.min(measured, FACEBOOK_EMBED_SMALL)
     : measured
   return Math.min(FACEBOOK_EMBED_MAX, Math.max(FACEBOOK_EMBED_MIN, capped || FACEBOOK_EMBED_MIN))
+}
+
+export function shopSmsUrl(stylistName?: string): string {
+  const body = stylistName
+    ? `Hi Elevated Cuts, I'd like to book with ${stylistName}.`
+    : "Hi Elevated Cuts, I'd like to book a cut."
+  return `${shopInfo.sms}?body=${encodeURIComponent(body)}`
 }
 
 export function facebookEmbedUrl(width: number): string {
